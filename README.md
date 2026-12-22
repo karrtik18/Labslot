@@ -133,7 +133,7 @@ labbook/          booking engine, API, QR codes, simulation, predictions
 web/              website, QR scanner, illustrations
 tests/            68 automated tests
 tools/            model training, load test, sample bookings
-docs/             technical guide and screenshots
+docs/             screenshots
 ```
 
 </details>
@@ -146,20 +146,3 @@ python -m unittest discover tests
 
 68 tests cover the booking rules, the API, check-in, QR codes and predictions. The QR scanner tests also need Node.js
 and are skipped without it.
-
-## Deploy
-
-The included `Dockerfile` works on any container host. It needs a storage volume at `/data`, and `ADMIN_TOKEN` set to a
-strong password. For step-by-step instructions, see [Deploy on Railway](DEPLOY-RAILWAY.md).
-
-## Limits and next steps
-
-- **No student sign-in yet.** Anyone can book with any student ID, so this is a demo, not ready for a real campus.
-- **No notifications.** Students see waitlist changes only on the site.
-- **One server.** SQLite suits a single server; PostgreSQL would be the next step for more.
-- **Invented data.** Student names, subjects and history are made up. Real use needs real booking records.
-
-## Learn more
-
-- [Technical guide](docs/TECHNICAL.md): rules, API behaviour, models, settings
-- [Deploy on Railway](DEPLOY-RAILWAY.md): from GitHub to a live address
