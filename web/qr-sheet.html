@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Machine QR stickers · LabSlot</title>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { padding: 0 20px 40px; }
+    .sheet-head { display: flex; gap: 24px; align-items: center; margin: 24px auto; max-width: 1100px; }
+    .sheet-head img { width: 220px; flex: none; }
+    .sheet-head > div { min-width: 0; flex: 1; }
+    @media (max-width: 760px) { .sheet-head { flex-direction: column; align-items: flex-start; } .sheet-head img { width: 160px; } }
+    .stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; max-width: 1100px; margin: 0 auto; }
+    .sticker { background: #fff; border: 1.5px dashed #c8d2e0; border-radius: 14px; padding: 10px 10px 8px; text-align: center; break-inside: avoid; }
+    .sticker svg { width: 100%; height: auto; display: block; }
+    .sticker b { display: block; font-size: 15px; color: var(--navy); }
+    .sticker span { font-size: 11px; color: var(--muted); }
+    .lab-title { grid-column: 1 / -1; margin: 18px 0 0; }
+    @media print {
+      .sheet-head, .no-print { display: none !important; }
+      body { padding: 0; background: #fff; }
+      .stickers { grid-template-columns: repeat(5, 1fr); gap: 6mm; }
+      .lab-title { break-before: page; }
+      .lab-title:first-child { break-before: auto; }
+      .sticker { border-color: #999; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet-head">
+    <img src="/illustrations/A10-qr-sticker-sheet.svg" alt="">
+    <div>
+      <span class="eyebrow">For lab assistants</span>
+      <h1 style="margin:6px 0">Machine QR stickers</h1>
+      <p class="muted" style="max-width:560px">Print and stick one on each machine, where a student sitting at it can scan it. The codes never
+        change between slots. They are signed: if you reset the database without a fixed <span class="kbd">QR_SECRET</span>, print them again.</p>
+      <div class="row no-print">
+        <select id="lab"><option value="">All 6 labs (240)</option></select>
+        <button class="primary" onclick="window.print()">Print</button>
+        <a class="btn" href="/#/lab">← Dashboard</a>
+      </div>
+      <p class="small muted" id="base"></p>
+    </div>
+  </div>
+  <div class="stickers" id="out"><div class="card"><span class="spinner"></span> Loading codes…</div></div>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    for (let i = 1; i <= 6; i++) $("lab").insertAdjacentHTML("beforeend", `<option value="LAB${i}">Lab ${i} (40)</option>`);
+    $("lab").value = (params.get("lab") || "").toUpperCase();
+    async function load() {
+      const headers = {};
+      let token = localStorage.getItem("labbook.adminToken");
+      if (token) headers["X-Admin-Token"] = token;
+      $("out").innerHTML = `<div class="card"><span class="spinner"></span> Loading codes…</div>`;
+      let r = await fetch("/api/qr/sheet?lab=" + $("lab").value, { headers });
+      if (r.status === 401) {
+        // Asked on the page itself: some in-app browsers have no prompt()
+        $("out").innerHTML = `<form class="card" id="unlock" style="grid-column:1/-1;max-width:420px"><h2>Lab assistants only</h2>
+          ${token ? `<p class="small" role="alert" style="color:var(--bad)">That password didn't work. Try again.</p>` : ""}
+          <label class="field">Lab assistant password<input id="pw" type="password" autocomplete="current-password" required></label>
+          <button class="primary" style="margin-top:12px">Show the codes</button></form>`;
+        $("pw").focus();
+        $("unlock").onsubmit = (e) => { e.preventDefault(); localStorage.setItem("labbook.adminToken", $("pw").value.trim()); load(); };
+        return;
+      }
+      if (!r.ok) { $("out").innerHTML = `<div class="card">Couldn't load the codes. Try again.</div>`; return; }
+      const data = await r.json();
+      $("base").textContent = "Codes point to " + data.base + "/checkin";
+      let lab = "", html = "";
+      for (const m of data.machines) {
+        if (m.lab !== lab) { lab = m.lab; html += `<h2 class="lab-title">${lab}</h2>`; }
+        html += `<div class="sticker">${m.svg}<b>${m.machine}</b><span>${m.lab} · scan to check in</span></div>`;
+      }
+      $("out").innerHTML = html;
+    }
+    $("lab").onchange = () => { history.replaceState(null, "", $("lab").value ? "?lab=" + $("lab").value : location.pathname); load(); };
+    load();
+  </script>
+</body>
+</html>

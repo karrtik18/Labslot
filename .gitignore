@@ -1,0 +1,11 @@
+data/
+__pycache__/
+*.db
+*.db-wal
+*.db-shm
+.claude/
+*.log
+.env
+web/fonts/*.woff*
+web/fonts/*.otf
+web/fonts/*.ttf

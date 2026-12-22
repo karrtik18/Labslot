@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabSlot · Lab Booking</title>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="infobar">
+      <span class="grow">Smart booking for the campus computer labs</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Labs 1–6 · 240 machines</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mon – Fri · 09:00 – 17:00</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5-minute check-in grace</span>
+    </div>
+    <header class="navrow">
+      <a class="logo" href="#/home" aria-label="LabSlot home">
+        <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="#27B7B0"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="#6C79ED"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="#6C79ED"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="#FFB56A"/></svg></span>
+        <span><b>LabSlot</b><small>Book · Scan · Use</small></span>
+      </a>
+      <nav id="nav" aria-label="Main">
+        <a href="#/home" data-route="home">Home</a>
+        <a href="#/student" data-route="student" class="role-link student"><i aria-hidden="true"></i>Student</a>
+        <a href="#/lab" data-route="lab" data-also="sim forecast" class="role-link staff"><i aria-hidden="true"></i>Lab assistant</a>
+        <a href="#/about" data-route="about">How it works</a>
+      </nav>
+      <div class="clock" id="clock" title="Campus clock (can be fast-forwarded on the Lab dashboard)">
+        <div class="clock-time" id="clock-time">--:--</div>
+        <div class="clock-sub" id="clock-sub"></div>
+      </div>
+      <a class="cta" href="#/student">Book a machine</a>
+    </header>
+    <main id="view"></main>
+    <footer class="foot">
+      <span>LabSlot · 6 labs · 240 machines</span>
+      <span class="spacer"></span>
+      <a href="#/about">Booking rules</a>
+      <a href="#/sim">4-week results</a>
+    </footer>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/qr-scan.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

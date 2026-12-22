@@ -1,0 +1,18 @@
+# Render blueprint: New > Blueprint, point it at the repo containing this folder.
+services:
+  - type: web
+    name: labslot
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid plan; on free, data resets on each deploy/restart
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true  # read it in the Render dashboard; lab assistants enter it once in the browser
+      - key: QR_SECRET
+        generateValue: true  # signs the machine QR stickers; keep it if you ever reset the database
+      - key: PUBLIC_URL
+        sync: false          # set to your site address, e.g. https://labslot.onrender.com, before printing stickers
+    disk:
+      name: labslot-data
+      mountPath: /data
+      sizeGB: 1

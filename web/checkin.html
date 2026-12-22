@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check in · LabSlot</title>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    main { max-width: 440px; margin: 0 auto; padding-top: 40px; }
+    .machine { font-size: 40px; font-weight: 800; letter-spacing: .02em; }
+    .card { animation: page-in .45s cubic-bezier(.2,.7,.2,1) both; }
+    .result.ok, .result.no { animation: fx .35s ease; }
+    @keyframes fx { from { opacity: 0; transform: translateY(6px); } }
+    .result { margin-top: 16px; padding: 16px; border-radius: 10px; font-size: 15px; display: none; }
+    .result.ok { display: block; background: var(--teal-soft); color: var(--teal-ink); }
+    .art { width: 100%; max-width: 300px; display: block; margin: -6px auto 0; }
+    body { padding: 0 16px; }
+    .result.no { display: block; background: var(--bad-soft); color: var(--bad); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="card stack" style="border-radius:var(--r-xl)">
+      <img class="art" id="art" src="/illustrations/A03-scan-hand-and-phone.svg" alt="">
+      <div>
+        <div class="muted small"><span style="display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#dff4f2;color:#0d7a75;padding:4px 10px;border-radius:999px;margin-bottom:8px">Student check-in</span><br>You scanned the QR code on</div>
+        <div class="machine" id="machine">–</div>
+        <div class="muted" id="where"></div>
+      </div>
+      <label class="field">Student ID
+        <input id="sid" placeholder="e.g. S0042" autocomplete="off" autocapitalize="characters">
+      </label>
+      <button class="primary" id="go">Check in</button>
+      <div class="result" id="result" role="status"></div>
+      <div class="small muted" id="help">Check-in opens 10 minutes before your slot; you have
+        <span id="grace">5</span> minutes after it starts. If you were given a machine from the waitlist,
+        your deadline is shown in My bookings.</div>
+      <a class="small" href="/#/student">← Back to booking</a>
+    </div>
+  </main>
+  <script>
+    // Opened by a phone's camera app from the sticker on a machine: /checkin?m=L1-M05&k=<signature>
+    const params = new URLSearchParams(location.search);
+    const machine = (params.get("m") || params.get("machine") || "").toUpperCase();
+    const signed = params.has("m") && params.has("k");
+    const $ = (id) => document.getElementById(id);
+    const ART = { ok: "A04-digital-lab-pass", INVALID_QR: "A08-invalid-qr", WRONG_MACHINE: "A03-scan-hand-and-phone", RELEASED: "A07-seat-reallocated",
+      TOO_EARLY: "A05-grace-period-timer", DEADLINE_PASSED: "A05-grace-period-timer", SLOT_ENDED: "A05-grace-period-timer", WAITLISTED: "A06-waitlist-journey",
+      NO_BOOKING: "A12-no-bookings-yet", CANCELLED: "A12-no-bookings-yet" };
+    const art = (name) => ($("art").src = "/illustrations/" + name + ".svg");
+    $("machine").textContent = machine || "Unknown machine";
+    try { $("sid").value = localStorage.getItem("labbook.student") || ""; } catch (e) {}
+    const out = $("result");
+    const show = (ok, msg, code) => { out.className = "result " + (ok ? "ok" : "no"); out.textContent = msg; art(ok ? ART.ok : ART[code] || "A08-invalid-qr"); };
+
+    if (!signed || !/^L\d+-M\d+$/.test(machine)) {
+      show(false, "This link isn't a complete LabSlot machine QR code. Scan the sticker on the machine again, or use Scan QR code in My bookings.", "INVALID_QR");
+      $("go").disabled = true;
+    }
+    $("sid").addEventListener("keydown", (e) => { if (e.key === "Enter") $("go").click(); });
+    fetch("/api/state").then((r) => r.json()).then((s) => {
+      const lab = s.labs.find((l) => l.id === "LAB" + machine.split("-")[0].slice(1));
+      const cs = s.current_slot;
+      $("where").textContent = (lab ? lab.name : "") + (cs ? ` · slot ${cs.start_at.slice(11, 16)}–${cs.end_at.slice(11, 16)}` : "") +
+        ` · campus time ${s.now.slice(11, 16)}`;
+      $("grace").textContent = s.grace_minutes;
+    }).catch(() => { $("where").textContent = "Can't reach the server right now. You can still try to check in."; });
+
+    $("go").onclick = async () => {
+      const sid = $("sid").value.trim().toUpperCase();
+      if (!sid) return show(false, "Enter your student ID.", "NO_BOOKING");
+      if (!/^S\d{4}$/.test(sid)) return show(false, "Student IDs look like S0042 (an S and four digits).", "NO_BOOKING");
+      try { localStorage.setItem("labbook.student", sid); } catch (e) {}
+      const btn = $("go");
+      btn.disabled = true; btn.textContent = "Checking in…";
+      let r;
+      try {
+        r = await fetch("/api/checkin", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ student_id: sid, qr: location.href }),   // the server verifies the signed code
+        }).then((x) => x.json());
+      } catch (e) {
+        r = { ok: false, reason: "Can't reach the server. Check your Wi-Fi and scan again." };
+      } finally { btn.disabled = false; btn.textContent = "Check in"; }
+      show(r.ok, r.ok ? "✓ " + r.reason + (r.already ? "" : " Enjoy your session!") : (r.reason || r.error), r.code);
+      if (r.ok && "BroadcastChannel" in window) new BroadcastChannel("labslot").postMessage({ type: "checkin" });
+    };
+  </script>
+   : (r.reason || r.error);
+    };
+  </script>
+</body>
+</html>
