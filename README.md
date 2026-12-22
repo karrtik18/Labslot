@@ -17,6 +17,8 @@ Book a machine, scan its QR code when you arrive, and never lose a seat to someo
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-training-F7931E?logo=scikitlearn&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 
+**Live site:** https://labslot-production-e49ee816.up.railway.app
+
 </div>
 
 ![LabSlot home page](docs/images/home.png)
